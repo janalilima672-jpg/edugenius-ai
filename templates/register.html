@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduGenius AI | Student Registration</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:20px;
+ display:grid;place-items:center;
+ font-family:Arial,sans-serif;color:white;
+ background:
+ radial-gradient(ellipse at 20% 20%,#164cff66,transparent 45%),
+ radial-gradient(ellipse at 85% 80%,#a020d966,transparent 45%),
+ #03040e;
+}
+.box{
+ width:100%;max-width:440px;padding:30px 22px;
+ border:1px solid #00eaff88;border-radius:22px;
+ background:#10152beF;
+ box-shadow:0 0 30px #00eaff33,0 0 45px #a855f733;
+ text-align:center;
+}
+.logo{color:#00eaff;letter-spacing:4px;font-size:13px}
+h2{font-size:26px;text-shadow:0 0 15px #00eaff}
+p{color:#aaa;line-height:1.6}
+input,select{
+ width:100%;padding:15px;margin:12px 0;
+ border:1px solid #51458b;border-radius:10px;
+ background:#080b1b;color:white;font-size:16px;
+}
+button{
+ width:100%;padding:15px;margin-top:12px;
+ border:1px solid #00eaff;border-radius:12px;
+ background:linear-gradient(100deg,#00cfff,#8955ff,#ff36bd);
+ color:white;font-weight:bold;font-size:15px;
+}
+a{display:block;color:#00eaff;margin-top:22px;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="box">
+ <div class="logo">EDUGENIUS AI</div>
+ <h2>Student Registration</h2>
+ <p>তোমার Digital Student ID তৈরি করতে তথ্য দাও</p>
+
+ <form id="registerForm">
+  <input id="studentNameInput" maxlength="40"
+   placeholder="তোমার পুরো নাম" required>
+
+  <select id="studentClassInput" required>
+   <option value="">তোমার Class নির্বাচন করো</option>
+   <option value="1">Class 1</option>
+   <option value="2">Class 2</option>
+   <option value="3">Class 3</option>
+   <option value="4">Class 4</option>
+   <option value="5">Class 5</option>
+   <option value="6">Class 6</option>
+   <option value="7">Class 7</option>
+   <option value="8">Class 8</option>
+   <option value="9">Class 9</option>
+   <option value="10">Class 10</option>
+   <option value="11">Class 11</option>
+   <option value="12">Class 12</option>
+  </select>
+
+  <button type="submit">CREATE MY STUDENT ID</button>
+ </form>
+
+ <a href="/">← BACK TO HOME</a>
+</div>
+
+<script>
+const KEY="edugenius_student_profile";
+
+try{
+ const old=JSON.parse(localStorage.getItem(KEY)||"null");
+ if(old){
+  document.getElementById("studentNameInput").value=old.name||"";
+  document.getElementById("studentClassInput").value=old.class||"";
+ }
+}catch(e){}
+
+document.getElementById("registerForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const name=document.getElementById("studentNameInput").value.trim();
+ const cls=document.getElementById("studentClassInput").value;
+
+ if(!name||!cls)return;
+
+ let old={};
+ try{old=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+
+ const profile={
+  name:name,
+  class:cls,
+  id:old.id||("EG-"+Math.random().toString(36).substring(2,8).toUpperCase()),
+  photo:old.photo||""
+ };
+
+ try{
+  localStorage.setItem(KEY,JSON.stringify(profile));
+
+  const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if(!saved || saved.name !== name || saved.class !== cls){
+   alert("Registration Save হয়নি। আবার চেষ্টা করো।");
+   return;
+  }
+
+  alert("Student Registration সফল হয়েছে! এবার Home Page খুলছে।");
+  window.location.href = "http://127.0.0.1:5000/";
+ }catch(err){
+  alert("Student ID Save হয়নি। Browser storage পরীক্ষা করো।");
+ }
+});
+</script>
+</body>
+</html>
