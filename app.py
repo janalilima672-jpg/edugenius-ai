@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_from_directory
 import json
 import urllib.request
 import urllib.error
@@ -54,6 +54,15 @@ def gemini_request(contents, json_mode=False):
             import time
             time.sleep(2 ** (attempt + 1))
 
+
+
+
+@app.route("/service-worker.js")
+def service_worker():
+    response = send_from_directory("static", "service-worker.js")
+    response.headers["Service-Worker-Allowed"] = "/"
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 
 @app.route("/")
 def home():

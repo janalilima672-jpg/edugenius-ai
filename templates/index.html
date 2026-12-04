@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EduGenius AI | Smart Learning</title>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#050510">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -1187,6 +1192,37 @@ function editStudent(){
   localStorage.removeItem(STUDENT_KEY);
   document.getElementById("studentRegister").hidden=false;
  }
+})();
+</script>
+
+
+<div id="offlineBanner" style="
+display:none;position:fixed;top:0;left:0;right:0;z-index:99999;
+padding:13px;text-align:center;background:#35151d;
+color:#fff;border-bottom:1px solid #ff456b;font-size:14px;">
+  <span>⚠️ Internet connection required — You are offline.</span>
+</div>
+
+<script>
+(function(){
+  const banner = document.getElementById("offlineBanner");
+
+  function updateConnection(){
+    banner.style.display = navigator.onLine ? "none" : "block";
+  }
+
+  window.addEventListener("online", updateConnection);
+  window.addEventListener("offline", updateConnection);
+  updateConnection();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("/service-worker.js")
+        .catch(function(error){
+          console.error("Service Worker registration failed:", error);
+        });
+    });
+  }
 })();
 </script>
 
