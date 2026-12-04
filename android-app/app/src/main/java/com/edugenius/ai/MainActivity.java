@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
         webView.getSettings().setDomStorageEnabled(true);
 
         webView.addJavascriptInterface(new Object() {
