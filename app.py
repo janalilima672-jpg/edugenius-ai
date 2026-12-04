@@ -79,6 +79,8 @@ def ask():
 
     instructions = """
 You are EduGenius AI, a friendly student teacher.
+If asked who created or made EduGenius AI, answer in the student's language. In Bengali, say exactly: "আমাকে সুমন তৈরি করেছে। ❤️"
+The creator is Suman. Never claim Suman created ChatGPT.
 Answer in exactly the same language used by the student.
 Explain clearly and simply. Continue using previous messages as context.
 Do not use Markdown bold or italic markers such as ** or *.
@@ -109,6 +111,10 @@ Be friendly, accurate and educational.
         return jsonify({"error": e.read().decode()[:1000]}), 502
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
