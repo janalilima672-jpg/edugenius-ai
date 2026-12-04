@@ -833,26 +833,30 @@ function speakLast(){
   statusText.textContent="● আগে AI-কে প্রশ্ন করো";
   return;
  }
- if(!("speechSynthesis" in window)){
-  statusText.textContent="● Voice supported নয়";
+
+ let lang = /[অ-৿]/.test(lastAnswer) ? "bn-IN" :
+            (/[अ-ह]/.test(lastAnswer) ? "hi-IN" : "en-IN");
+
+ if(window.AndroidTTS){
+  window.AndroidTTS.speak(lastAnswer, lang);
+  statusText.textContent="● AI Voice Playing 🔊";
   return;
  }
- speechSynthesis.cancel();
 
- const utterance = new SpeechSynthesisUtterance(lastAnswer);
- const text = lastAnswer;
-
- if(/[অ-৿]/.test(text)) utterance.lang="bn-IN";
- else if(/[अ-ह]/.test(text)) utterance.lang="hi-IN";
- else utterance.lang="en-IN";
-
- utterance.rate=0.9;
- speechSynthesis.speak(utterance);
- statusText.textContent="● AI Voice Playing 🔊";
- utterance.onend=()=>statusText.textContent="● AI Ready";
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(lastAnswer);
+  u.lang = lang;
+  u.rate = 0.9;
+  speechSynthesis.speak(u);
+  statusText.textContent="● AI Voice Playing 🔊";
+ }else{
+  statusText.textContent="● Voice supported নয়";
+ }
 }
 
 function stopVoice(){
+ if(window.AndroidTTS) window.AndroidTTS.stop();
  if("speechSynthesis" in window) speechSynthesis.cancel();
  statusText.textContent="● Voice Stopped";
 }
@@ -982,6 +986,29 @@ async function askVoiceAI(question){
 }
 
 function speakVoiceAnswer(answer){
+ if(window.AndroidTTS){
+  window.onNativeTtsStart = function(){
+   voiceMessage("AI উত্তর দিচ্ছে... 🔊");
+  };
+  window.onNativeTtsDone = function(){
+   voiceBusy = false;
+   voiceWaitingForAI = false;
+   if(voiceActive){
+    voiceMessage("আবার কথা বলো...");
+    setTimeout(listenAgain, 600);
+   }else{
+    voiceMessage("Voice Chat বন্ধ");
+   }
+  };
+  window.onNativeTtsError = function(){
+   voiceBusy = false;
+   voiceWaitingForAI = false;
+   voiceMessage("Voice চালাতে সমস্যা হচ্ছে");
+  };
+  window.AndroidTTS.speak(answer, voiceLanguage());
+  return;
+ }
+
  if(!("speechSynthesis" in window)){
   voiceMessage("এই Browser-এ Voice Output নেই");
   voiceWaitingForAI = false;
@@ -997,7 +1024,6 @@ function speakVoiceAnswer(answer){
  utterance.onstart = function(){
   voiceMessage("AI উত্তর দিচ্ছে... 🔊");
  };
-
  utterance.onend = function(){
   voiceBusy = false;
   voiceWaitingForAI = false;
@@ -1008,13 +1034,11 @@ function speakVoiceAnswer(answer){
    voiceMessage("Voice Chat বন্ধ");
   }
  };
-
  utterance.onerror = function(){
   voiceBusy = false;
   voiceWaitingForAI = false;
   if(voiceActive) setTimeout(listenAgain, 1000);
  };
-
  speechSynthesis.speak(utterance);
 }
 
@@ -1026,6 +1050,7 @@ function stopVoiceChat(){
  if(voiceRecognition){
   try{voiceRecognition.abort();}catch(e){}
  }
+ if(window.AndroidTTS) window.AndroidTTS.stop();
  if("speechSynthesis" in window) speechSynthesis.cancel();
 
  document.getElementById("voiceOrb").classList.remove("listening");
