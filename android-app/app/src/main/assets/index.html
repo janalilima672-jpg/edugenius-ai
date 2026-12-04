@@ -828,36 +828,97 @@ input.addEventListener("keydown",function(e){
  if(e.key==="Enter") sendMessage();
 });
 
+
+const GEMINI_TTS_URL = "https://edugenius-ai-api.janalilima672.workers.dev/tts";
+let geminiVoiceAudio = null;
+let geminiVoiceUrl = null;
+let geminiVoiceRequestId = 0;
+
+function clearGeminiVoice(){
+ if(geminiVoiceAudio){
+  geminiVoiceAudio.onended = null;
+  geminiVoiceAudio.onerror = null;
+  geminiVoiceAudio.pause();
+  geminiVoiceAudio = null;
+ }
+ if(geminiVoiceUrl){
+  URL.revokeObjectURL(geminiVoiceUrl);
+  geminiVoiceUrl = null;
+ }
+}
+
+function stopGeminiVoice(){
+ geminiVoiceRequestId++;
+ clearGeminiVoice();
+}
+
+async function playGeminiVoice(text, callbacks = {}){
+ const id = ++geminiVoiceRequestId;
+ clearGeminiVoice();
+
+ try{
+  const response = await fetch(GEMINI_TTS_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({text:text})
+  });
+
+  const data = await response.json();
+  if(id !== geminiVoiceRequestId) return;
+  if(!response.ok || !data.audio) throw new Error(data.error || "TTS failed");
+
+  const raw = atob(data.audio);
+  const bytes = new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++) bytes[i] = raw.charCodeAt(i);
+
+  if(id !== geminiVoiceRequestId) return;
+
+  geminiVoiceUrl = URL.createObjectURL(
+   new Blob([bytes],{type:data.mime_type || "audio/wav"})
+  );
+
+  const audio = new Audio(geminiVoiceUrl);
+  geminiVoiceAudio = audio;
+
+  audio.onplay = () => {
+   if(id === geminiVoiceRequestId && callbacks.onStart) callbacks.onStart();
+  };
+  audio.onended = () => {
+   if(id === geminiVoiceRequestId){
+    clearGeminiVoice();
+    if(callbacks.onEnd) callbacks.onEnd();
+   }
+  };
+  audio.onerror = () => {
+   if(id === geminiVoiceRequestId){
+    clearGeminiVoice();
+    if(callbacks.onError) callbacks.onError();
+   }
+  };
+
+  await audio.play();
+ }catch(error){
+  if(id === geminiVoiceRequestId){
+   clearGeminiVoice();
+   if(callbacks.onError) callbacks.onError(error);
+  }
+ }
+}
+
 function speakLast(){
  if(!lastAnswer){
   statusText.textContent="● আগে AI-কে প্রশ্ন করো";
   return;
  }
-
- let lang = /[অ-৿]/.test(lastAnswer) ? "bn-IN" :
-            (/[अ-ह]/.test(lastAnswer) ? "hi-IN" : "en-IN");
-
- if(window.AndroidTTS){
-  window.AndroidTTS.speak(lastAnswer, lang);
-  statusText.textContent="● AI Voice Playing 🔊";
-  return;
- }
-
- if("speechSynthesis" in window){
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(lastAnswer);
-  u.lang = lang;
-  u.rate = 0.9;
-  speechSynthesis.speak(u);
-  statusText.textContent="● AI Voice Playing 🔊";
- }else{
-  statusText.textContent="● Voice supported নয়";
- }
+ statusText.textContent="● Gemini Voice তৈরি হচ্ছে...";
+ playGeminiVoice(lastAnswer,{
+  onStart:()=>statusText.textContent="● AI Voice Playing 🔊",
+  onError:()=>statusText.textContent="● Gemini Voice চালাতে সমস্যা হয়েছে"
+ });
 }
 
 function stopVoice(){
- if(window.AndroidTTS) window.AndroidTTS.stop();
- if("speechSynthesis" in window) speechSynthesis.cancel();
+ stopGeminiVoice();
  statusText.textContent="● Voice Stopped";
 }
 
@@ -986,60 +1047,25 @@ async function askVoiceAI(question){
 }
 
 function speakVoiceAnswer(answer){
- if(window.AndroidTTS){
-  window.onNativeTtsStart = function(){
-   voiceMessage("AI উত্তর দিচ্ছে... 🔊");
-  };
-  window.onNativeTtsDone = function(){
+ playGeminiVoice(answer,{
+  onStart:()=>voiceMessage("AI উত্তর দিচ্ছে... 🔊"),
+  onEnd:()=>{
    voiceBusy = false;
    voiceWaitingForAI = false;
    if(voiceActive){
     voiceMessage("আবার কথা বলো...");
-    setTimeout(listenAgain, 600);
+    setTimeout(listenAgain,600);
    }else{
     voiceMessage("Voice Chat বন্ধ");
    }
-  };
-  window.onNativeTtsError = function(){
+  },
+  onError:()=>{
    voiceBusy = false;
    voiceWaitingForAI = false;
-   voiceMessage("Voice চালাতে সমস্যা হচ্ছে");
-  };
-  window.AndroidTTS.speak(answer, voiceLanguage());
-  return;
- }
-
- if(!("speechSynthesis" in window)){
-  voiceMessage("এই Browser-এ Voice Output নেই");
-  voiceWaitingForAI = false;
-  voiceBusy = false;
-  return;
- }
-
- speechSynthesis.cancel();
- const utterance = new SpeechSynthesisUtterance(answer);
- utterance.lang = voiceLanguage();
- utterance.rate = 0.92;
-
- utterance.onstart = function(){
-  voiceMessage("AI উত্তর দিচ্ছে... 🔊");
- };
- utterance.onend = function(){
-  voiceBusy = false;
-  voiceWaitingForAI = false;
-  if(voiceActive){
-   voiceMessage("আবার কথা বলো...");
-   setTimeout(listenAgain, 600);
-  }else{
-   voiceMessage("Voice Chat বন্ধ");
+   voiceMessage("Gemini Voice চালাতে সমস্যা হচ্ছে");
+   if(voiceActive) setTimeout(listenAgain,1000);
   }
- };
- utterance.onerror = function(){
-  voiceBusy = false;
-  voiceWaitingForAI = false;
-  if(voiceActive) setTimeout(listenAgain, 1000);
- };
- speechSynthesis.speak(utterance);
+ });
 }
 
 function stopVoiceChat(){
@@ -1050,8 +1076,7 @@ function stopVoiceChat(){
  if(voiceRecognition){
   try{voiceRecognition.abort();}catch(e){}
  }
- if(window.AndroidTTS) window.AndroidTTS.stop();
- if("speechSynthesis" in window) speechSynthesis.cancel();
+ stopGeminiVoice();
 
  document.getElementById("voiceOrb").classList.remove("listening");
  voiceMessage("Voice Chat বন্ধ হয়েছে");
