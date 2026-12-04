@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGenius AI | Smart Learning</title>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#050510">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#050510;color:#fff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;overflow-x:hidden;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background-image:
+ radial-gradient(2px 2px at 20px 30px,#fff,transparent),
+ radial-gradient(2px 2px at 100px 150px,#00eaff,transparent),
+ radial-gradient(1px 1px at 200px 80px,#fff,transparent),
+ radial-gradient(2px 2px at 300px 250px,#bd55ff,transparent);
+ background-size:350px 300px;animation:stars 15s linear infinite;
+ opacity:.5;z-index:-1;
+}
+@keyframes stars{to{background-position:350px 300px}}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:18px 6%;border-bottom:1px solid #29204b;
+ background:#09091bdc;position:sticky;top:0;z-index:5;
+ backdrop-filter:blur(15px);
+}
+.logo{
+ font-size:23px;font-weight:900;
+ color:#fff;text-shadow:0 0 8px #00eaff,0 0 22px #a855f7;
+}
+.logo span{color:#00eaff}
+.menu{color:#aaa;font-size:12px}
+.hero{text-align:center;padding:55px 18px 35px}
+.tag{
+ display:inline-block;padding:8px 16px;border:1px solid #00eaff;
+ border-radius:30px;color:#00eaff;font-size:12px;
+ box-shadow:0 0 14px #00eaff44;
+}
+h1{
+ font-size:clamp(34px,8vw,58px);margin:22px 0 12px;
+ background:linear-gradient(90deg,#00eaff,#b66aff,#ff45c8,#00eaff);
+ background-size:300%;background-clip:text;color:transparent;
+ animation:rgb 6s linear infinite;
+}
+@keyframes rgb{to{background-position:300%}}
+.hero p{color:#aaa;line-height:1.7}
+.creator{color:#c58aff;margin-top:16px;font-size:13px}
+.container{max-width:950px;margin:auto;padding:15px}
+.section-title{text-align:center;margin:28px 0 18px;font-size:21px}
+.cards{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:14px;
+}
+.card{
+ padding:22px 14px;border:1px solid #29264d;
+ border-radius:18px;background:linear-gradient(145deg,#12122a,#090916);
+ text-align:center;cursor:pointer;transition:.25s;
+}
+.card:hover{
+ transform:translateY(-5px);border-color:#00eaff;
+ box-shadow:0 0 20px #00eaff33;
+}
+.card .emoji{font-size:30px;margin-bottom:12px}
+.card h3{font-size:15px;margin-bottom:7px}
+.card p{font-size:12px;color:#999;line-height:1.5}
+.chatbox{
+ margin:25px auto;background:#101020;border:1px solid #35305c;
+ border-radius:20px;padding:18px;max-width:750px;
+ box-shadow:0 0 25px #8b5cf622;
+}
+.chat-head{display:flex;align-items:center;gap:10px;margin-bottom:15px}
+.ai-dot{
+ width:11px;height:11px;background:#00ffae;border-radius:50%;
+ box-shadow:0 0 12px #00ffae;
+}
+.chat-head h2{font-size:18px}
+#messages{
+ height:280px;overflow-y:auto;padding:10px 3px;
+ display:flex;flex-direction:column;gap:12px;
+}
+.msg{
+ max-width:90%;padding:12px 14px;border-radius:13px;
+ line-height:1.6;font-size:14px;white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.user{align-self:flex-end;background:#24204a;border:1px solid #7657c9}
+.bot{align-self:flex-start;background:#171b2c;border:1px solid #24566a}
+.input-row{display:flex;gap:8px;margin-top:12px}
+#question{
+ flex:1;min-width:0;padding:14px;border-radius:12px;
+ background:#080816;border:1px solid #39345e;color:white;
+ outline:none;font-size:14px;
+}
+#question:focus{border-color:#00eaff}
+button{
+ border:0;border-radius:12px;padding:12px 16px;
+ font-weight:bold;cursor:pointer;
+}
+.send{
+ background:linear-gradient(90deg,#00eaff,#9b5cff);
+ color:#080816;
+}
+.voice-buttons{display:flex;gap:8px;margin-top:12px}
+.voice-buttons button{
+ background:#1c1a35;color:#ddd;border:1px solid #45406c;
+ font-size:12px;
+}
+
+.voice-launch-area{text-align:center;margin:22px auto}
+.voice-launch{
+ background:linear-gradient(90deg,#00eaff,#9b5cff,#ff45c8);
+ color:#080816;padding:15px 25px;border-radius:30px;
+ font-size:15px;font-weight:900;box-shadow:0 0 22px #00eaff66;
+ animation:voiceGlow 2s infinite alternate
+}
+@keyframes voiceGlow{to{box-shadow:0 0 30px #ff45c899}}
+.voice-panel{
+ display:none;margin:20px auto;padding:22px 16px;
+ max-width:750px;text-align:center;border:1px solid #7d4cff;
+ border-radius:22px;background:linear-gradient(145deg,#14142d,#080817);
+ box-shadow:0 0 25px #8b5cf644
+}
+.voice-panel.active{display:block}
+.voice-orb{
+ width:105px;height:105px;border-radius:50%;margin:20px auto;
+ display:grid;place-items:center;font-size:42px;
+ background:radial-gradient(circle,#263b65,#111126);
+ border:2px solid #00eaff;box-shadow:0 0 25px #00eaff88;
+}
+.voice-orb.listening{animation:voicePulse 1s infinite alternate}
+@keyframes voicePulse{to{transform:scale(1.12);box-shadow:0 0 38px #ff45c8}}
+.voice-panel select{
+ margin:12px;padding:11px;border-radius:10px;
+ color:white;background:#101020;border:1px solid #6654a8
+}
+.voice-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.voice-controls button{margin-top:8px}
+.voice-start{background:linear-gradient(90deg,#00eaff,#9b5cff);color:#080816}
+.voice-stop{background:#351b30;color:#fff;border:1px solid #ff45c8}
+.voice-status{color:#00eaff;font-size:13px;margin:15px 0}
+
+.status{font-size:12px;color:#00eaff;margin-top:10px}
+
+
+
+footer{
+ text-align:center;color:#777;font-size:12px;
+ padding:30px 12px;border-top:1px solid #24213d;margin-top:35px;
+ line-height:2;
+}
+@media(max-width:450px){
+ header{padding:15px}
+ .logo{font-size:19px}
+ .menu{font-size:10px}
+ .hero{padding-top:40px}
+ .input-row button{padding:12px}
+}
+
+/* ===== PREMIUM GALAXY BACKGROUND ===== */
+body{
+ background:
+  radial-gradient(ellipse at 15% 20%,#17235a88,transparent 42%),
+  radial-gradient(ellipse at 85% 30%,#50145c66,transparent 40%),
+  radial-gradient(ellipse at 50% 85%,#082f4d77,transparent 45%),
+  linear-gradient(135deg,#02030c,#08051c 50%,#030817);
+ background-attachment:fixed;
+}
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:-1;
+ opacity:.8;
+ background-image:
+  radial-gradient(2px 2px at 20px 30px,#fff,transparent),
+  radial-gradient(2px 2px at 90px 120px,#00eaff,transparent),
+  radial-gradient(1px 1px at 160px 70px,#fff,transparent),
+  radial-gradient(2px 2px at 230px 190px,#d8aaff,transparent),
+  radial-gradient(1px 1px at 300px 40px,#fff,transparent),
+  radial-gradient(2px 2px at 340px 250px,#00eaff,transparent);
+ background-size:380px 300px;
+ animation:galaxyStars 22s linear infinite;
+}
+body:after{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:-1;
+ opacity:.3;
+ background:
+  radial-gradient(ellipse at 20% 50%,#005dff33,transparent 50%),
+  radial-gradient(ellipse at 80% 60%,#c000ff33,transparent 50%);
+ animation:nebulaMove 12s ease-in-out infinite alternate;
+}
+@keyframes galaxyStars{
+ from{background-position:0 0}
+ to{background-position:380px 300px}
+}
+@keyframes nebulaMove{
+ from{transform:scale(1);opacity:.2}
+ to{transform:scale(1.12);opacity:.55}
+}
+
+/* ===== UNIQUE NEON BUTTONS ===== */
+button{
+ position:relative;
+ overflow:hidden;
+ transition:transform .22s,box-shadow .22s,filter .22s;
+ letter-spacing:.3px;
+}
+button:hover{
+ transform:translateY(-3px) scale(1.025);
+ filter:brightness(1.18);
+}
+button:active{
+ transform:scale(.96);
+}
+button:focus-visible{
+ outline:2px solid #fff;
+ outline-offset:3px;
+}
+.send{
+ background:linear-gradient(135deg,#00eaff,#397bff,#a855f7);
+ color:#fff;
+ border:1px solid #65edff;
+ box-shadow:0 0 12px #00eaff66,inset 0 0 10px #ffffff22;
+}
+.send:hover{
+ box-shadow:0 0 25px #00eaff,0 0 35px #8b5cf6;
+}
+.voice-launch{
+ background:linear-gradient(120deg,#ff36bd,#8b5cf6,#00cfff);
+ color:white;
+ border:1px solid #ff9bea;
+ box-shadow:0 0 18px #ff36bd77;
+}
+.voice-launch:hover{
+ box-shadow:0 0 30px #ff36bd,0 0 35px #00eaff;
+}
+.voice-start{
+ background:linear-gradient(120deg,#00e6a0,#00a8cc);
+ color:#04131b;
+ border:1px solid #7affd5;
+ box-shadow:0 0 15px #00e6a077;
+}
+.voice-start:hover{
+ box-shadow:0 0 25px #00e6a0;
+}
+.voice-stop{
+ background:linear-gradient(120deg,#ff416c,#b51e55);
+ color:white;
+ border:1px solid #ff9aaa;
+ box-shadow:0 0 12px #ff416c55;
+}
+.voice-stop:hover{
+ box-shadow:0 0 25px #ff416c;
+}
+.voice-buttons button{
+ background:linear-gradient(135deg,#24204b,#173a5c);
+ color:#dffaff;
+ border:1px solid #6876c9;
+ box-shadow:0 0 10px #635bff33;
+}
+.voice-buttons button:hover{
+ border-color:#00eaff;
+ box-shadow:0 0 18px #00eaff77;
+}
+
+
+.card{
+ backdrop-filter:blur(8px);
+ border-color:#484078;
+}
+.card:hover{
+ border-color:#00eaff;
+ box-shadow:0 0 22px #00eaff44,0 0 35px #a855f733;
+}
+.chatbox,.voice-panel{
+ backdrop-filter:blur(14px);
+ border-color:#51458b;
+ box-shadow:0 0 25px #7655ff22, inset 0 0 20px #ffffff05;
+}
+
+
+/* ===== SUMAN'S COSMIC UNIVERSE ===== */
+body{
+ isolation:isolate;
+ background:#03040e !important;
+ position:relative;
+}
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ z-index:-2;
+ pointer-events:none;
+ background:
+  radial-gradient(ellipse at 15% 20%,#164cff55,transparent 38%),
+  radial-gradient(ellipse at 85% 18%,#a020d955,transparent 36%),
+  radial-gradient(ellipse at 50% 85%,#00bcd455,transparent 42%),
+  radial-gradient(ellipse at 50% 50%,#21105266,transparent 65%),
+  linear-gradient(145deg,#02030b,#08051c 55%,#020713);
+ animation:cosmicNebula 16s ease-in-out infinite alternate;
+}
+body:after{
+ content:"";
+ position:fixed;
+ inset:-30%;
+ z-index:-1;
+ pointer-events:none;
+ opacity:.7;
+ background-image:
+  radial-gradient(2px 2px at 10% 15%,white 50%,transparent 100%),
+  radial-gradient(1px 1px at 30% 45%,#00eaff 50%,transparent 100%),
+  radial-gradient(2px 2px at 60% 20%,#fff 50%,transparent 100%),
+  radial-gradient(1px 1px at 80% 70%,#d9a0ff 50%,transparent 100%),
+  radial-gradient(2px 2px at 45% 85%,#fff 50%,transparent 100%),
+  radial-gradient(1px 1px at 90% 30%,#00eaff 50%,transparent 100%);
+ background-size:250px 230px,310px 280px,370px 330px;
+ animation:cosmicStars 35s linear infinite;
+}
+@keyframes cosmicNebula{
+ 0%{filter:hue-rotate(0deg);transform:scale(1)}
+ 100%{filter:hue-rotate(35deg);transform:scale(1.08)}
+}
+@keyframes cosmicStars{
+ from{transform:translate3d(0,0,0) rotate(0deg)}
+ to{transform:translate3d(-100px,-150px,0) rotate(4deg)}
+}
+.hero{
+ position:relative;
+}
+.hero:before{
+ content:"✦";
+ position:absolute;
+ top:20px;
+ left:12%;
+ color:#00eaff;
+ font-size:24px;
+ text-shadow:0 0 18px #00eaff;
+ animation:twinkle 2s infinite alternate;
+}
+.hero:after{
+ content:"✧";
+ position:absolute;
+ right:12%;
+ top:65px;
+ color:#d58aff;
+ font-size:32px;
+ text-shadow:0 0 20px #c65cff;
+ animation:twinkle 2.5s infinite alternate;
+}
+@keyframes twinkle{
+ from{opacity:.3;transform:scale(.8)}
+ to{opacity:1;transform:scale(1.3)}
+}
+header{
+ background:#07091bd9 !important;
+ border-bottom:1px solid #6655a955;
+ box-shadow:0 5px 25px #4c36b522;
+}
+.card,.chatbox,.voice-panel{
+ background:linear-gradient(145deg,#10152bd9,#09091bdc) !important;
+ backdrop-filter:blur(16px);
+ border-color:#6152a977 !important;
+}
+.card:hover{
+ transform:translateY(-7px);
+ box-shadow:0 0 25px #00eaff44,0 0 35px #a855f744;
+}
+h1{
+ filter:drop-shadow(0 0 15px #8b5cf655);
+}
+button{
+ transition:all .25s ease !important;
+}
+button:hover{
+ transform:translateY(-3px) scale(1.04);
+}
+@media(prefers-reduced-motion:reduce){
+ body:before,body:after,.hero:before,.hero:after{
+  animation:none !important;
+ }
+}
+
+
+/* ===== SUMAN RGB ENERGY BACKGROUND ===== */
+html, body {
+    background: #050713 !important;
+    min-height: 100%;
+}
+body {
+    position: relative;
+    isolation: isolate;
+}
+body::before {
+    content: "";
+    position: fixed;
+    inset: -30%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 15% 25%, #00eaff99, transparent 32%),
+      radial-gradient(ellipse at 85% 20%, #a000ff99, transparent 35%),
+      radial-gradient(ellipse at 50% 85%, #00ffb377, transparent 38%),
+      radial-gradient(ellipse at 50% 50%, #15154b, #050713 70%);
+    filter: blur(45px);
+    animation: sumanEnergy 12s ease-in-out infinite alternate;
+}
+@keyframes sumanEnergy {
+    from { transform: rotate(0deg) scale(1); }
+    to { transform: rotate(12deg) scale(1.25); }
+}
+
+
+
+
+/* ===== NEW PROFESSIONAL PVC STUDENT CARD ===== */
+#studentCard{
+ width:100%;max-width:460px;min-height:260px;
+ margin:24px auto;padding:0;overflow:hidden;
+ position:relative;border:1px solid #cbd8e2;
+ border-radius:12px;background:#fff;color:#18334a;
+ box-shadow:0 10px 28px #0005;
+ font-family:Arial,sans-serif;
+}
+.id-header{
+ background:linear-gradient(110deg,#082d50,#087f9c);
+ color:white;padding:15px 17px;
+ display:flex;align-items:center;gap:12px;
+ border-bottom:4px solid #d7b65d;
+}
+.id-logo{
+ width:43px;height:43px;border:2px solid #d7eaf2;
+ border-radius:50%;display:grid;place-items:center;
+ font-size:14px;font-weight:900;color:white;
+}
+.id-brand{font-size:17px;font-weight:900;letter-spacing:1.2px}
+.id-sub{font-size:9px;letter-spacing:1.5px;color:#c6e7ef;margin-top:4px}
+.id-ribbon{
+ margin-left:auto;text-align:right;font-size:9px;
+ letter-spacing:1px;color:#fff;
+}
+.id-body{
+ display:flex;gap:13px;padding:17px 15px 12px;
+ align-items:center;min-height:125px;
+}
+.id-avatar{
+ flex:0 0 88px;height:105px;border:2px solid #c7d5df;
+ background:#e7eff4;display:grid;place-items:center;
+ color:#075477;font-size:32px;font-weight:900;border-radius:4px;
+}
+.id-info{min-width:0;flex:1}
+.id-label{font-size:9px;letter-spacing:1.4px;color:#71899a;font-weight:bold;margin-bottom:5px}
+#studentCard .id-name{color:#092e4d;font-size:20px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.id-class{
+ display:inline-block;margin-top:8px;padding:5px 12px;
+ border-radius:3px;background:#e0f1f5;color:#075477;
+ font-weight:800;font-size:12px;
+}
+.id-qr{
+ flex:0 0 78px;text-align:center;margin-left:auto;
+ background:#fff;padding:5px;border:1px solid #d2dfe7;border-radius:4px;
+}
+#studentQr{width:78px;height:78px;margin:auto}
+#studentQr img,#studentQr canvas{width:78px!important;height:78px!important}
+.id-qr small{display:block;font-size:7px;color:#34566d;letter-spacing:.4px;margin-top:4px;font-weight:bold}
+.id-meta{
+ display:flex;justify-content:space-between;gap:7px;
+ padding:9px 15px 12px;border-top:1px solid #e1e8ed;
+}
+.id-meta div{min-width:0}
+.id-meta small{display:block;color:#71899a;font-size:8px;letter-spacing:.8px}
+.id-meta strong{display:block;color:#183d55;font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+.id-footer{
+ background:#edf2f5;border-top:1px solid #d0dce4;
+ padding:8px 13px;display:flex;justify-content:space-between;
+ align-items:center;color:#526c7c;font-size:9px;
+}
+.id-footer button{
+ width:auto;margin:0;padding:8px 10px;
+ background:#075477;color:white;border:0;border-radius:4px;
+ font-size:10px;cursor:pointer;
+}
+.id-footer button.download-btn{background:#087f62}
+@media(max-width:390px){
+ #studentCard{max-width:100%}
+ .id-body{gap:8px;padding:13px 9px}
+ .id-avatar{flex-basis:70px;height:90px}
+ #studentCard .id-name{font-size:17px}
+ .id-qr{flex-basis:65px;padding:3px}
+ #studentQr,#studentQr img,#studentQr canvas{width:65px!important;height:65px!important}
+ .id-meta{padding-left:9px;padding-right:9px}
+ .id-meta strong{font-size:10px}
+}
+
+
+/* TWO-SIDED STUDENT ID CARD */
+#studentCard{width:100%;max-width:510px;margin:24px auto;font-family:Arial,sans-serif}
+.id-card-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.id-front,.id-back{
+ position:relative;min-width:0;min-height:350px;height:390px;
+ overflow:hidden;border-radius:3px;box-shadow:0 9px 18px #0004;
+}
+.id-front{background:#38469a;color:white;text-align:center;padding:18px 12px}
+.front-shape{
+ position:absolute;top:-55px;left:-35px;width:210px;height:160px;
+ border-radius:50%;background:#c4d7ff;transform:rotate(-15deg)
+}
+.front-shape:after{
+ content:"";position:absolute;right:-100px;top:90px;width:190px;height:100px;
+ background:#859dff;border-radius:50%
+}
+.front-photo{
+ position:relative;margin:25px auto 15px;width:116px;height:116px;
+ border-radius:50%;border:5px solid white;background:#dbe6f2;
+ overflow:hidden;display:grid;place-items:center
+}
+#cardPhoto{width:100%;height:100%;object-fit:cover;border-radius:50%;display:none}
+#cardAvatar{width:100%;height:100%;border:0;border-radius:50%;font-size:32px}
+.front-name{position:relative;font-size:19px;font-weight:900;overflow-wrap:anywhere}
+.front-role{font-size:12px;margin-top:4px;color:#e4eaff;letter-spacing:1px}
+.front-class{display:inline-block;margin-top:12px;padding:6px 14px;
+ background:#fff;color:#34438e;border-radius:20px;font-size:12px;font-weight:bold}
+.front-bottom{
+ position:absolute;bottom:0;left:0;right:0;padding:13px 9px;
+ display:flex;justify-content:space-between;gap:5px;
+ background:#29377f;font-size:8px;letter-spacing:.5px
+}
+.id-back{
+ background:#c5d9ff;color:#263a83;text-align:center;padding:24px 12px
+}
+.back-decoration{
+ position:absolute;right:-45px;top:-55px;width:150px;height:110px;
+ border-radius:45%;background:#788bfa;transform:rotate(-20deg)
+}
+.back-brand{position:relative;font-size:18px;font-weight:900;letter-spacing:1px;margin-top:15px}
+.back-title{font-size:11px;font-weight:bold;letter-spacing:2px;margin-top:7px}
+.back-session{font-size:10px;line-height:1.7;margin-top:18px;color:#42558f}
+.back-session strong{font-size:17px}
+.back-qr{
+ position:relative;background:white;width:116px;height:116px;
+ margin:15px auto 5px;padding:7px;border-radius:7px;
+ display:grid;place-items:center
+}
+#studentQr{width:102px;height:102px}
+#studentQr img,#studentQr canvas{width:102px!important;height:102px!important}
+.back-scan{font-size:8px;font-weight:bold;letter-spacing:1px}
+.back-id-label{font-size:8px;margin-top:10px;letter-spacing:1px}
+.back-id{font-size:12px;font-weight:900;margin-top:3px}
+.back-sign{font-family:"Segoe Script","Brush Script MT",cursive;
+ font-size:23px;font-style:italic;margin-top:7px;color:#243778}
+.back-footer{position:absolute;bottom:0;left:0;right:0;padding:9px;
+ background:#a9c1f7;font-size:10px;font-weight:bold}
+.card-actions{display:flex;justify-content:center;gap:10px;margin:12px auto 25px}
+.card-actions button{
+ border:0;border-radius:5px;padding:11px 14px;background:#075477;
+ color:white;font-size:11px;font-weight:bold
+}
+.card-actions button:last-child{background:#087f62}
+@media(max-width:370px){
+ .id-card-pair{gap:6px}
+ .id-front,.id-back{height:330px;min-height:330px;padding-left:7px;padding-right:7px}
+ .front-photo{width:85px;height:85px;margin-top:25px}
+ .front-name{font-size:15px}
+ .back-brand{font-size:14px}
+ .back-qr{width:90px;height:90px}
+ #studentQr,#studentQr img,#studentQr canvas{width:76px!important;height:76px!important}
+ .card-actions button{padding:9px 8px;font-size:10px}
+}
+
+
+.front-photo{position:relative}
+.photo-upload{
+ display:inline-block;position:relative;margin:0 auto 8px;
+ padding:5px 9px;background:#fff;color:#34438e;
+ border-radius:3px;font-size:8px;font-weight:bold;
+ cursor:pointer;letter-spacing:.5px
+}
+.copyright-mark{
+ font-size:8px;vertical-align:super;position:relative;
+ left:-4px;top:-3px;font-weight:normal
+}
+.card-actions{display:none}
+
+</style>
+</head>
+
+<body>
+
+<section id="studentRegister">
+ <div class="register-box">
+  <div style="font-size:12px;letter-spacing:4px;color:#00eaff">EDUGENIUS AI</div>
+  <h2>Student Registration</h2>
+  <p>তোমার Digital Student ID তৈরি করতে তথ্য দাও</p>
+  <form onsubmit="saveStudent(event)">
+   <input id="studentNameInput" type="text" maxlength="40"
+    placeholder="তোমার পুরো নাম" required>
+   <select id="studentClassInput" required>
+    <option value="">তোমার Class নির্বাচন করো</option>
+    <option value="1">Class 1</option><option value="2">Class 2</option>
+    <option value="3">Class 3</option><option value="4">Class 4</option>
+    <option value="5">Class 5</option><option value="6">Class 6</option>
+    <option value="7">Class 7</option><option value="8">Class 8</option>
+    <option value="9">Class 9</option><option value="10">Class 10</option>
+    <option value="11">Class 11</option><option value="12">Class 12</option>
+   </select>
+   <button type="submit">CREATE MY STUDENT ID</button>
+  </form>
+  <p style="margin-top:18px">তোমার তথ্য এই Browser-এ সেভ থাকবে</p>
+ </div>
+</section>
+
+<header>
+ <div class="logo">EduGenius <span>AI</span></div>
+ <div class="menu">SMART LEARNING ✦</div>
+</header>
+
+
+<section id="studentCard" hidden>
+ <div class="id-card-pair">
+
+  <div class="id-front">
+   <div class="front-shape"></div>
+   <div class="front-photo">
+    <img id="cardPhoto" alt="Student Photo">
+    <div class="id-avatar" id="cardAvatar">EG</div>
+   </div>
+   <label class="photo-upload" for="studentPhotoInput">CHANGE PHOTO</label>
+   <input id="studentPhotoInput" type="file"
+    accept="image/png,image/jpeg,image/webp"
+    hidden onchange="uploadStudentPhoto(event)">
+   <div class="front-name" id="cardStudentName"></div>
+   <div class="front-role">STUDENT</div>
+   <div class="front-class" id="cardStudentClass"></div>
+   <div class="front-bottom">
+    <span>EDUGENIUS AI</span>
+    <span id="frontStudentId"></span>
+   </div>
+  </div>
+
+  <div class="id-back">
+   <div class="back-decoration"></div>
+   <div class="back-brand">EDUGENIUS AI</div>
+   <div class="back-title">STUDENT IDENTITY</div>
+   <div class="back-session">ACADEMIC SESSION<br><strong>2026–27</strong></div>
+   <div class="back-qr">
+    <div id="studentQr"></div>
+   </div>
+   <div class="back-scan">SCAN FOR STUDENT DETAILS</div>
+   <div class="back-id-label">STUDENT ID</div>
+   <div class="back-id" id="cardStudentId"></div>
+   <div class="back-sign">Suman<sup class="copyright-mark">©</sup></div>
+   <div class="back-footer">Suman<sup class="copyright-mark">©</sup></div>
+  </div>
+
+ </div>
+</section>
+
+<div class="card-actions">
+ <button type="button" onclick="editStudent()">EDIT PROFILE</button>
+ <button type="button" onclick="downloadStudentCard()">DOWNLOAD CARD</button>
+</div>
+
+
+
+<section class="hero">
+ <div class="tag">✦ YOUR AI STUDY PARTNER ✦</div>
+ <h1>Learn Smart,<br>Grow Smart!</h1>
+ <p>Your personal AI learning assistant.<br>
+ Ask questions, learn new things and test your knowledge.</p>
+ <div class="creator">Created by Suman 🚀</div>
+</section>
+
+<main class="container">
+ <h2 class="section-title">✨ Explore Features</h2>
+
+ <div class="cards">
+  <div class="card" onclick="quickAsk('Help me study a topic step by step.')">
+   <div class="emoji">📚</div>
+   <h3>Smart Learning</h3>
+   <p>সহজভাবে পড়াশোনা</p>
+  </div>
+
+  <div class="card" onclick="quickAsk('Please answer in the language I use.')">
+   <div class="emoji">🌐</div>
+   <h3>Multi Language</h3>
+   <p>নিজের ভাষায় উত্তর</p>
+  </div>
+
+  <div class="card" onclick="testVoice()">
+   <div class="emoji">🔊</div>
+   <h3>AI Voice</h3>
+   <p>উত্তর শুনে শেখো</p>
+  </div>
+ </div>
+
+
+ <div class="voice-launch-area">
+  <button id="voice-chat-launch" class="voice-launch" onclick="toggleVoicePanel()">🎙️ OPEN AI VOICE CHAT</button>
+ </div>
+
+ <section class="voice-panel" id="voicePanel">
+  <h2>🎧 EduGenius AI Voice</h2>
+  <p style="color:#aaa;font-size:13px;margin-top:8px">কথা বলো — AI তোমাকে কণ্ঠে উত্তর দেবে</p>
+  <select id="voiceLanguage" aria-label="Voice language">
+   <option value="bn-IN">বাংলা</option>
+   <option value="hi-IN">हिन्दी</option>
+   <option value="en-IN">English</option>
+  </select>
+  <div class="voice-orb" id="voiceOrb">🎙️</div>
+  <div class="voice-status" id="voiceStatus">● AI Voice Ready</div>
+  <div class="voice-controls">
+   <button class="voice-start" onclick="startVoiceChat()">🎙️ START TALKING</button>
+   <button class="voice-stop" onclick="stopVoiceChat()">⏹ STOP</button>
+  </div>
+ </section>
+
+
+
+ <section class="chatbox">
+  <div class="chat-head">
+   <div class="ai-dot"></div>
+   <h2>EduGenius AI Assistant</h2>
+  </div>
+
+  <div id="messages">
+   <div class="msg bot">হ্যালো! 👋 আমি EduGenius AI। তোমার পড়াশোনার যেকোনো প্রশ্ন করো!</div>
+  </div>
+
+  <div class="input-row">
+   <input id="question" type="text" placeholder="Ask me anything..." autocomplete="off">
+   <button class="send" onclick="sendMessage()">SEND</button>
+  </div>
+
+  <div class="voice-buttons">
+   <button onclick="speakLast()">🔊 শুনুন</button>
+   <button onclick="stopVoice()">⏹ Stop Voice</button>
+   <button onclick="clearChat()">🗑 Clear Chat</button>
+  </div>
+  <div class="status" id="status">● AI Ready</div>
+ </section>
+</main>
+
+<footer>
+ <div>Created by Suman</div>
+ <div>Founder of EduGenius AI 🚀</div>
+ <div>Learn • Practice • Grow</div>
+</footer>
+
+<script>
+const messages = document.getElementById("messages");
+const input = document.getElementById("question");
+const statusText = document.getElementById("status");
+
+let history = [];
+let lastAnswer = "";
+
+function addMessage(text, type){
+ const div = document.createElement("div");
+ div.className = "msg " + type;
+ div.textContent = text;
+ messages.appendChild(div);
+ messages.scrollTop = messages.scrollHeight;
+ return div;
+}
+
+function quickAsk(text){
+ input.value = text;
+ sendMessage();
+}
+
+async function sendMessage(){
+ const question = input.value.trim();
+ if(!question) return;
+
+ addMessage(question,"user");
+ history.push({role:"user",text:question});
+ input.value="";
+ statusText.textContent="● AI চিন্তা করছে...";
+ const loading = addMessage("একটু অপেক্ষা করো... ✨","bot");
+
+ try{
+  const response = await fetch("/ask",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    question:question,
+    history:history.slice(-12,-1)
+   })
+  });
+
+  const data = await response.json();
+  loading.remove();
+
+  if(!response.ok || data.error){
+   addMessage("দুঃখিত! "+(data.error || "AI উত্তর দিতে পারেনি।"),"bot");
+   statusText.textContent="● AI Error";
+   return;
+  }
+
+  const answer = data.answer || data.response || data.reply || "উত্তর পাওয়া যায়নি।";
+  lastAnswer = answer;
+  addMessage(answer,"bot");
+  history.push({role:"model",text:answer});
+  statusText.textContent="● AI Online ✓";
+
+ }catch(error){
+  loading.remove();
+  addMessage("Connection problem! সার্ভার চালু আছে কি না দেখো।","bot");
+  statusText.textContent="● Connection Error";
+ }
+}
+
+input.addEventListener("keydown",function(e){
+ if(e.key==="Enter") sendMessage();
+});
+
+function speakLast(){
+ if(!lastAnswer){
+  statusText.textContent="● আগে AI-কে প্রশ্ন করো";
+  return;
+ }
+ if(!("speechSynthesis" in window)){
+  statusText.textContent="● Voice supported নয়";
+  return;
+ }
+ speechSynthesis.cancel();
+
+ const utterance = new SpeechSynthesisUtterance(lastAnswer);
+ const text = lastAnswer;
+
+ if(/[অ-৿]/.test(text)) utterance.lang="bn-IN";
+ else if(/[अ-ह]/.test(text)) utterance.lang="hi-IN";
+ else utterance.lang="en-IN";
+
+ utterance.rate=0.9;
+ speechSynthesis.speak(utterance);
+ statusText.textContent="● AI Voice Playing 🔊";
+ utterance.onend=()=>statusText.textContent="● AI Ready";
+}
+
+function stopVoice(){
+ if("speechSynthesis" in window) speechSynthesis.cancel();
+ statusText.textContent="● Voice Stopped";
+}
+
+function testVoice(){
+ lastAnswer="Hello! Welcome to EduGenius AI. Let's learn something new today!";
+ speakLast();
+}
+
+function clearChat(){
+ messages.innerHTML="";
+ history=[];
+ lastAnswer="";
+ stopVoice();
+ addMessage("নতুন চ্যাট শুরু হলো! 😊 তোমার প্রশ্ন করো।","bot");
+ statusText.textContent="● AI Ready";
+}
+
+// EduGenius AI Voice Chat
+let voiceRecognition = null;
+let voiceActive = false;
+let voiceWaitingForAI = false;
+let voiceBusy = false;
+
+function toggleVoicePanel(){
+ const panel = document.getElementById("voicePanel");
+ panel.classList.toggle("active");
+}
+
+function voiceMessage(text){
+ document.getElementById("voiceStatus").textContent = "● " + text;
+}
+
+function voiceLanguage(){
+ return document.getElementById("voiceLanguage").value;
+}
+
+function startVoiceChat(){
+ const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  voiceMessage("এই Browser-এ Voice Recognition নেই। Chrome ব্যবহার করো।");
+  return;
+ }
+
+ if(!voiceRecognition){
+  voiceRecognition = new SpeechRecognition();
+  voiceRecognition.continuous = false;
+  voiceRecognition.interimResults = false;
+
+  voiceRecognition.onresult = function(event){
+   const spokenText = event.results[0][0].transcript.trim();
+   if(spokenText) askVoiceAI(spokenText);
+  };
+
+  voiceRecognition.onerror = function(event){
+   if(event.error === "not-allowed" || event.error === "service-not-allowed"){
+    voiceActive = false;
+    voiceWaitingForAI = false;
+    voiceMessage("Microphone permission দাও");
+   }else if(event.error !== "no-speech" && voiceActive){
+    voiceMessage("Voice error: " + event.error);
+   }
+  };
+
+  voiceRecognition.onend = function(){
+   if(voiceActive && !voiceWaitingForAI && !voiceBusy){
+    setTimeout(listenAgain, 500);
+   }
+  };
+ }
+
+ voiceActive = true;
+ document.getElementById("voicePanel").classList.add("active");
+ listenAgain();
+}
+
+function listenAgain(){
+ if(!voiceActive || voiceWaitingForAI || voiceBusy) return;
+ try{
+  voiceRecognition.lang = voiceLanguage();
+  document.getElementById("voiceOrb").classList.add("listening");
+  voiceMessage("তোমার কথা শুনছি...");
+  voiceRecognition.start();
+ }catch(e){
+  voiceMessage("Mic চালু হচ্ছে। একটু পরে আবার চেষ্টা করো।");
+ }
+}
+
+async function askVoiceAI(question){
+ if(!voiceActive || voiceWaitingForAI) return;
+
+ voiceWaitingForAI = true;
+ voiceBusy = true;
+ document.getElementById("voiceOrb").classList.remove("listening");
+ voiceMessage("AI তোমার কথা বুঝছে...");
+
+ history.push({role:"user",text:question});
+
+ try{
+  const response = await fetch("/ask",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    question:question,
+    history:history.slice(-12,-1)
+   })
+  });
+
+  const data = await response.json();
+  if(!response.ok || data.error){
+   throw new Error(data.error || "AI উত্তর দিতে পারেনি");
+  }
+
+  const answer = data.answer || data.response || data.reply;
+  if(!answer) throw new Error("উত্তর পাওয়া যায়নি");
+
+  history.push({role:"model",text:answer});
+  speakVoiceAnswer(answer);
+
+ }catch(error){
+  voiceMessage("সমস্যা হয়েছে: " + error.message);
+  voiceWaitingForAI = false;
+  voiceBusy = false;
+  if(voiceActive) setTimeout(listenAgain, 1500);
+ }
+}
+
+function speakVoiceAnswer(answer){
+ if(!("speechSynthesis" in window)){
+  voiceMessage("এই Browser-এ Voice Output নেই");
+  voiceWaitingForAI = false;
+  voiceBusy = false;
+  return;
+ }
+
+ speechSynthesis.cancel();
+ const utterance = new SpeechSynthesisUtterance(answer);
+ utterance.lang = voiceLanguage();
+ utterance.rate = 0.92;
+
+ utterance.onstart = function(){
+  voiceMessage("AI উত্তর দিচ্ছে... 🔊");
+ };
+
+ utterance.onend = function(){
+  voiceBusy = false;
+  voiceWaitingForAI = false;
+  if(voiceActive){
+   voiceMessage("আবার কথা বলো...");
+   setTimeout(listenAgain, 600);
+  }else{
+   voiceMessage("Voice Chat বন্ধ");
+  }
+ };
+
+ utterance.onerror = function(){
+  voiceBusy = false;
+  voiceWaitingForAI = false;
+  if(voiceActive) setTimeout(listenAgain, 1000);
+ };
+
+ speechSynthesis.speak(utterance);
+}
+
+function stopVoiceChat(){
+ voiceActive = false;
+ voiceWaitingForAI = false;
+ voiceBusy = false;
+
+ if(voiceRecognition){
+  try{voiceRecognition.abort();}catch(e){}
+ }
+ if("speechSynthesis" in window) speechSynthesis.cancel();
+
+ document.getElementById("voiceOrb").classList.remove("listening");
+ voiceMessage("Voice Chat বন্ধ হয়েছে");
+}
+
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const STUDENT_KEY = "edugenius_student_profile";
+
+function saveStudent(event){
+ event.preventDefault();
+ const name=document.getElementById("studentNameInput").value.trim();
+ const cls=document.getElementById("studentClassInput").value;
+ if(!name || !cls)return;
+
+ const profile={
+  name:name,
+  class:cls,
+  id:"EG-"+Math.random().toString(36).substring(2,8).toUpperCase()
+ };
+ localStorage.setItem(STUDENT_KEY,JSON.stringify(profile));
+ showStudentCard(profile);
+}
+
+
+function uploadStudentPhoto(event){
+ const file=event.target.files && event.target.files[0];
+ if(!file)return;
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  alert("JPG, PNG অথবা WEBP ছবি দাও।");
+  return;
+ }
+
+ if(file.size>8*1024*1024){
+  alert("ছবির Size 8 MB-এর কম রাখো।");
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=function(){
+  const img=new Image();
+  img.onload=function(){
+   const canvas=document.createElement("canvas");
+   const max=450;
+   const scale=Math.min(1,max/Math.max(img.width,img.height));
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+   const ctx=canvas.getContext("2d");
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const photo=canvas.toDataURL("image/jpeg",0.78);
+
+   try{
+    const profile=JSON.parse(localStorage.getItem(STUDENT_KEY)||"null");
+    if(!profile)return;
+    profile.photo=photo;
+    localStorage.setItem(STUDENT_KEY,JSON.stringify(profile));
+    showStudentCard(profile);
+   }catch(e){
+    alert("ছবি Save করা যায়নি। অন্য ছবি চেষ্টা করো।");
+   }
+  };
+  img.onerror=function(){alert("ছবিটি খোলা যাচ্ছে না।");};
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+
+function showStudentCard(profile){
+ document.getElementById("studentRegister").hidden=true;
+ document.querySelector(".card-actions").style.display="flex";
+ const card=document.getElementById("studentCard");
+ card.hidden=false;
+ document.getElementById("cardStudentName").textContent=profile.name;
+ 
+const photo=document.getElementById("cardPhoto");
+const avatar=document.getElementById("cardAvatar");
+if(profile.photo){
+ photo.src=profile.photo;
+ photo.style.display="block";
+ avatar.style.display="none";
+}else{
+ photo.style.display="none";
+ avatar.style.display="grid";
+ avatar.textContent=profile.name.trim().charAt(0).toUpperCase();
+}
+
+ document.getElementById("cardStudentClass").textContent="Class "+profile.class;
+ document.getElementById("cardStudentId").textContent=profile.id;
+document.getElementById("frontStudentId").textContent=profile.id;
+
+ const qrBox=document.getElementById("studentQr");
+ qrBox.innerHTML="";
+ const qrData={
+  name:profile.name,
+  student_id:profile.id,
+  class:profile.class,
+  session:"2026-27",
+  issuer:"EduGenius AI",
+  creator:"Suman ©"
+ };
+ if(window.QRCode){
+  new QRCode(qrBox,{
+   text:JSON.stringify(qrData),
+   width:78,height:78,
+   colorDark:"#123e5a",
+   colorLight:"#ffffff",
+   correctLevel:QRCode.CorrectLevel.M
+  });
+ }else{
+  qrBox.textContent="QR unavailable";
+ }
+
+
+ const colors=["#00eaff","#8b5cf6","#ff4fc8","#00e6a0","#ffb347"];
+ card.style.setProperty("--cardColor",colors[(Number(profile.class)-1)%colors.length]);
+}
+
+
+async function downloadStudentCard(){
+ const card=document.getElementById("studentCard");
+ if(!window.html2canvas){
+  alert("Download library load হয়নি। Internet চালু করে আবার চেষ্টা করো।");
+  return;
+ }
+ const buttons=card.querySelectorAll(".id-footer button");
+ buttons.forEach(b=>b.style.display="none");
+ try{
+  const canvas=await html2canvas(card,{
+   scale:3,backgroundColor:"#ffffff",useCORS:true
+  });
+  const link=document.createElement("a");
+  link.download="EduGenius-Student-ID.png";
+  link.href=canvas.toDataURL("image/png");
+  link.click();
+ }catch(e){
+  alert("Card download হয়নি। আবার চেষ্টা করো।");
+ }finally{
+  buttons.forEach(b=>b.style.display="");
+ }
+}
+
+function editStudent(){
+ const profile=JSON.parse(localStorage.getItem(STUDENT_KEY)||"null");
+ if(profile){
+  document.getElementById("studentNameInput").value=profile.name;
+  document.getElementById("studentClassInput").value=profile.class;
+ }
+ document.getElementById("studentCard").hidden=true;
+ document.querySelector(".card-actions").style.display="none";
+ document.getElementById("studentRegister").hidden=false;
+}
+
+(function(){
+ try{
+  const profile=JSON.parse(localStorage.getItem(STUDENT_KEY)||"null");
+  if(profile && profile.name && profile.class) showStudentCard(profile);
+  else document.getElementById("studentRegister").hidden=false;
+ }catch(e){
+  localStorage.removeItem(STUDENT_KEY);
+  document.getElementById("studentRegister").hidden=false;
+ }
+})();
+</script>
+
+
+<div id="offlineBanner" style="
+display:none;position:fixed;top:0;left:0;right:0;z-index:99999;
+padding:13px;text-align:center;background:#35151d;
+color:#fff;border-bottom:1px solid #ff456b;font-size:14px;">
+  <span>⚠️ Internet connection required — You are offline.</span>
+</div>
+
+<script>
+(function(){
+  const banner = document.getElementById("offlineBanner");
+
+  function updateConnection(){
+    banner.style.display = navigator.onLine ? "none" : "block";
+  }
+
+  window.addEventListener("online", updateConnection);
+  window.addEventListener("offline", updateConnection);
+  updateConnection();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("/service-worker.js")
+        .catch(function(error){
+          console.error("Service Worker registration failed:", error);
+        });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

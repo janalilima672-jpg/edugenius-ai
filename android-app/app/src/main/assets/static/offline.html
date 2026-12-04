@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050510">
+<title>EduGenius AI - Offline</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:grid;place-items:center;
+ background:#050510;color:white;font-family:Arial,sans-serif;
+ text-align:center;padding:24px
+}
+main{
+ max-width:420px;padding:32px 22px;border:1px solid #29264d;
+ border-radius:22px;background:#101020;
+ box-shadow:0 0 25px #00eaff22
+}
+h1{color:#00eaff;text-shadow:0 0 15px #00eaff}
+p{color:#aaa;line-height:1.7}
+button{
+ border:0;border-radius:25px;padding:13px 25px;
+ background:linear-gradient(90deg,#00eaff,#a855f7);
+ color:#050510;font-weight:bold;font-size:15px
+}
+</style>
+</head>
+<body>
+<main>
+<h1>EduGenius AI</h1>
+<h2>You're Offline</h2>
+<p>Internet connection required to use EduGenius AI.</p>
+<p>Please turn on your internet and try again.</p>
+<button onclick="location.reload()">Try Again</button>
+<script>window.addEventListener("online",()=>location.reload());</script>
+</main>
+</body>
+</html>
