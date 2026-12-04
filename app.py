@@ -86,6 +86,14 @@ Explain clearly and simply. Continue using previous messages as context.
 Do not use Markdown bold or italic markers such as ** or *.
 Be friendly, accurate and educational.
 """
+    creator_keywords = [
+        "কে তৈরি করেছে", "কে বানিয়েছে", "কে বানিয়েছে",
+        "who created", "who made", "creator"
+    ]
+
+    if any(word in question.lower() for word in creator_keywords):
+        return jsonify({"answer": "আমাকে সুমন তৈরি করেছে। ❤️"})
+
     contents = []
 
     if isinstance(history, list):
